@@ -1,0 +1,314 @@
+[ 함수 ]================================================================
+
+	- subroutine
+	- procedure
+
+누군가에게 심부름을 시킨다고 생각하면 이해하기 편하다.
+1부터 10까지 절차를 하나하나 설명해주는 과정. 그게 routine이라고 보면 된다.
+
+근데 그 설명을 한 명에게만 하는 게 아니라고 생각해보면,
+이걸 subroutine이라고 볼 수 있다. 이게 함수다.
+
+single thread
+	main routine을 따라가다가 subroutine을 만나면, subroutine 을 실행하고,
+	subroutine 이 끝나기 전에는 main routine 으로 돌아올 수 없다.
+
+1). 라이브러리 함수
+
+	- getchar(), putchar(), printf(), ...	// 표준 라이브러리..
+	- 
+
+
+2). 사용자 정의 함수
+
+	- 함수의 중복선언이 불가능하다. ( C++ 에서는 가능하지만, C에서는 불가능하다. )
+
+	1] 함수의 선언	
+		int power ( int, int );		// 이렇게 선언해도 상관없다.
+					// 선언 할 때에는 매개변수의 변수명이 중요하지 않다. 없어도 된다.
+					// 하지만 정의할 때는 꼭 있어야 한다.
+					// 선언한 변수의 갯수와 정의하는 변수의 갯수가 같아야 한다.
+
+		int power ( int m, int n );
+			  --------------
+			  parameter or arguments
+
+		parameter or arguments ==> 함수의 입력
+
+	2] 함수의 정의
+		- 함수는 return을 만나면 종료되고,
+		- return을 만나지 않는다면 닫는 brace ( } ) 를 만나면 종료된다.
+
+		int power ( int base, int n )	// 변수의 이름은 상관없지만, 변수의 type과 갯수는 선언부와 동일해야 한다.
+		{
+			// 절차대로 statements를 적어주면 된다.
+			
+			int i, p;
+			p = 1;
+			for ( i = 1; i <= n; i++ ) { p = p * base; }
+			
+			return p;		// 반환하는 값.
+
+		}
+
+	3] 함수의 호출, 사용
+		power(2, 10);		// 2와 10을 해당 함수의 입력값으로 전달해준다.
+					// power라는 subroutine을 호출한다.
+
+	
+
+함수의 선언과 정의----------------------------------------------
+
+함수의 선언을 해주고, 정의를 해줘야 컴파일러가 이 함수가 뭔지 알 수 있다.
+그래서 선언부에 함수의 원형을 먼저 선언해준다.
+
+-------------------------------------------------------------------
+
+::::::::::함수의 원형 :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::
+::	return-type	function-name 	(parameter declarations, if any)
+::	{
+::		declarations
+::		statements
+::	}
+::
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+=====================================================================
+
+
+
+[ex1]=================================================================
+지수를 구하는 함수를 정의해보자.
+
+#include <stdio.h>
+
+int power ( int m, int n );		// power라는 이름의 함수를 선언해주고 있다.
+
+int main()
+{
+	int i;
+	for ( i = 0; i < 10; i++ ){
+		printf("%d %d %d\n", i, power(2, i), power(-3, i));
+	}
+	return 0;
+}
+
+/* power: raise base to n-th power; n >= 0 */
+int power ( int base, int n )		// 미리 선언한 power 함수를 정의한다.
+{
+	int i, p;
+	p = 1;
+	for ( i = 1; i <= n; i++ ) {
+		p *= base;
+	}
+	return p;
+}
+
+=====================================================================
+
+
+
+[ex2]==================================================================
+// Rewrite the temperature conversion program of Section 1.2 to 
+// cel =  5 * ( fahr - 32 ) / 9
+
+#include <stdio.h>
+
+int fahr2cel ( int );
+
+int main()
+{
+	int fahr = 0;
+	for ( fahr = 0; fahr < 300; fahr += 20 ) {
+		printf("%d\t%d\n", fahr, fahr2cel(fahr));
+	}
+	return 0;
+}
+
+int fahr2cel ( int fahr )
+{
+	return 5 * ( fahr - 32 ) / 9;
+}
+
+======================================================================
+
+
+
+[ex3]===================================================================
+// 문자열을 입력받는 함수를 만들어보는 예제
+
+#include <stdio.h>
+#define MAXLINE 1000            	// maximum input line size
+
+int getline_(char line[], int maxline);
+void copy(char to[], char from[]);
+
+// print longest input line
+int main()
+{
+        int len;               	 	// current line length
+        int max;               	 	// maximum length seen so far
+        char line[MAXLINE]; 	 	// current input line
+        char longest[MAXLINE];  		// longest line saved here
+
+        max = 0;
+        while ( ( len = getline_(line, MAXLINE) ) > 0 ){
+                if ( len > max ) {
+                        max = len;
+                        copy(longest, line);
+                }
+        }
+        if ( max > 0 ){         		// there was a line
+                printf("%s", longest);
+        }
+        return 0;
+}
+
+// getline: read a line into s, return length
+int getline_(char s[], int lim) {
+        int c, i;
+        for ( i  = 0; i < lim - 1 && ( c = getchar()) != EOF && c != '\n'; i++ ){
+                s[i] = c;
+        }
+        if ( c == '\n' ) {
+                s[i++] = c;
+        }
+        s[i] = '\0';
+        return i;
+}
+
+// copy: copy 'from' into 'to'; assume to is big enough
+void copy(char to[], char from[])
+{
+        int i;
+        i = 0;
+        while ( ( to[i] = from[i] ) != '\0' ){
+                i++;
+        }
+}
+
+=======================================================================
+
+
+
+[ex4]===================================================================
+// Revise the main routine of the longest-line program so it will correctly print the length of arbitrarily
+// long input lines
+
+
+#include <stdio.h>
+#define MAXLINE 1000            // maximum input line size
+
+int getline_(char line[], int maxline);
+void copy(char to[], char from[]);
+
+// print longest input line
+int main()
+{
+        int len;                // current line length
+        int max;                // maximum length seen so far
+        char line[MAXLINE];     // current input line
+        char longest[MAXLINE];  // longest line saved here
+
+        max = 0;
+        while ( ( len = getline_(line, MAXLINE) ) > 0 ){
+                if ( len > max ) {
+                        max = len;
+                        copy(longest, line);
+                }
+        }
+        if ( max > 0 ){         // there was a line
+                printf("%d\n", max);
+        }
+        return 0;
+}
+
+// getline: read a line into s, return length
+int getline_(char s[], int lim) {
+        int c, i;
+        for ( i  = 0; i < lim - 1 && ( c = getchar()) != EOF && c != '\n'; i++ ){
+                s[i] = c;
+        }
+        if ( c == '\n' ) {
+                s[i++] = c;
+        }
+        s[i] = '\0';
+        return i;
+}
+
+// copy: copy 'from' into 'to'; assume to is big enough
+void copy(char to[], char from[])
+{
+        int i;
+        i = 0;
+        while ( ( to[i] = from[i] ) != '\0' ){
+                i++;
+        }
+}
+
+
+=======================================================================
+
+
+
+[ex5]====================================================================
+// Write a program to print all input lines that are longer than 80 characters.
+
+#include <stdio.h>
+#define MAXLINE 1000            // maximum input line size
+
+int getline_(char line[], int maxline);
+
+// print longest input line
+int main()
+{
+        int len;                // current line length
+        char line[MAXLINE];     // current input line
+
+        while ( ( len = getline_(line, MAXLINE) ) > 0 ){
+                if ( len >= 80 ){
+                        printf("%s", line);
+                }
+        }
+        return 0;
+}
+
+// getline: read a line into s, return length
+int getline_(char s[], int lim) {
+        int c, i;
+        for ( i  = 0; i < lim - 1 && ( c = getchar()) != EOF && c != '\n'; i++ ){
+                s[i] = c;
+        }
+        if ( c == '\n' ) {
+                s[i++] = c;
+        }
+        s[i] = '\0';
+        return i;
+}
+
+========================================================================
+
+
+
+[ex6]=====================================================================
+// Write a program to remove trailing blanks and tabs from each line of input, and to delete entirely blank lines.
+
+
+
+
+=========================================================================
+
+
+
+[ex7]======================================================================
+// Write a function reverse(s) that reverses the character string s. Use it to write a program that reverses
+// its input a line at a time.
+
+
+
+
+==========================================================================
+
+
+
