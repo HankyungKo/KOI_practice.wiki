@@ -1,0 +1,248 @@
+####################################
+#  형변환
+#
+#  1). 암묵적 형변환
+#	- 작은 타입에서 큰 타입으로의 변환.
+#
+#	float number;
+#	number = 10;		// 암묵적으로 int 10이 float 10.0으로 형변환된다.
+#
+#  2). 강제적 형변환
+#	- 큰 타입에서 작은 타입으로의 변환.
+#
+#	int number;
+#	number = 10.5;		// .5 부분을 버리고 실수 10만 number에 들어간다.
+#
+#	- compile 단계에서 warning을 발생한다.
+#
+#	==> Type Casting 이 필요하다.
+#		number = (int)15.6;
+#
+#	float number;
+#	number = 10 / 3;	(X)	// 3.3 이 나와야 할 것 같지만,
+#				// 3.000000 이 된다.
+#				// 이런 경우에 강제 형변환이 필요하다.
+#	==> number = 10 / 3.0; 	( 둘 중의 한 타입만 큰 타입으로 맞춰주면, 자동 형변환이 된다. )
+#	==> number = (float)10 / 3;	( 혹은 둘 중 하나를 type casting으로 형변환을 해주면 된다. )
+#	
+#	number = (float)(10/3);	(X)	// 이미 10/3 이 3이기 때문에, 원하는 방식으로 형변환되지 않는다.
+#
+####################################
+
+
+
+
+[ex1]===========================================================
+이전 예제에서 실수가 암묵적으로 정수로 형변환이 되기 때문에 정확한 값이 출력되지 않았다.
+같은 예제를 정확한 실수가 출력되는 예로 다시 한번 짜보자.
+
+#include <stdio.h>
+
+main()
+{
+	float fahr, celsius;
+	int lower, upper, step;
+
+	lower = 0; 		// lower limit of temperature table
+	upper = 300;		// upper limit
+	step = 20;		// step size
+
+	fahr = lower;
+	
+	while ( fahr <= upper ) {
+		celsius = ( 5.0 / 9.0 ) * ( fahr - 32.0 );
+		printf( "%3.0f %6.1f\n", fahr, celsius );
+		fahr = fahr + step;
+	}
+}
+
+===============================================================
+
+
+
+
+[ex2]============================================================
+for loop를 학습한다.
+아래 예제는 위의 예제들과 같은 의미를 지닌다.
+
+#include <stdio.h>
+
+main()
+{
+	int fahr;
+
+	for ( fahr = 0; fahr <= 300; fahr = fahr + 20 )
+		printf("%3d %6.1f\n", fahr, (5.0 / 9.0) * (fahr - 32));
+
+}
+
+
+*** for문****
+
+for ( 초기화 ; 조건식 ; 증감식 ){
+	[statements] ...
+}
+
+- for loop와 while loop는 성능상의 차이가 없다.
+
+***********
+
+================================================================
+
+
+
+
+[ex3]=============================================================
+ex2와 같은 conversion program을 화씨 300도부터 0도까지 reverse order로 출력하는 프로그램으로 변경해보자.
+
+#include <stdio.h>
+
+main()
+{
+	int fahr;
+	for ( fahr = 300; fahr >= 0; fahr -= 20 ) {
+		printf("%3d %6.1f\n", fahr, (5.0 / 9.0) * (fahr - 32));
+	}
+}
+
+=================================================================
+
+
+
+
+#########################
+상수 (Symbolic Constants)
+
+---------------
+#define	name	replacement text
+---------------
+
+- 상수는 보통 대문자로 
+- 상수는 변수가 아니다.
+- assign 문 ( = ) 의 왼쪽에 놓일 수 없다.
+
+
+#include <stdio.h>
+
+#define LOWER 0		// lower limit of table
+#define UPPER 300		// upper limit
+#define STEP 20		// step size
+
+main()
+{
+	int fahr;
+
+	for ( fahr = LOWER; fahr <= UPPER; fahr = fahr + STEP )
+		printf ( "%3d %6.1f\n", fahr, (5.0 / 9.0) * (fahr - 32));
+}
+
+
+[상수화]
+	- NULL, EOF(-1), ...		// <stdio.h> 안에 define이 되어있는 상수.
+
+
+###########################
+
+
+
+
+[ex4]==============================================================
+
+#include <stdio.h>
+// copy input to output; 1st version
+
+main()
+{
+	int c;
+
+	c = getchar();			// input one char
+	while ( c != EOF) {			// do this loop until c is EOF
+		putchar(c);		// print one char
+		c = getchar();		// input another char
+	}
+}
+
+std input 으로부터 값( 이 경우 char ) 을 입력받으면,
+buffer에 담긴다.
+
+
+==================================================================
+
+
+
+
+[ex5]==============================================================
+
+#include <stdio.h>
+// copy input to output; 1st version
+
+main()
+{
+	int c;
+
+	while ( ( c = getchar() ) != EOF) {			// do this loop until c is EOF
+		putchar(c);		// print one char
+	}
+}
+
+==================================================================
+
+
+
+
+[ex6]===============================================================
+
+#include <stdio.h>
+// count characters in input; 1st version.
+
+main()
+{
+	long nc;
+
+	nc = 0;
+	while ( getchar() != EOF )
+		++nc;
+	printf("%ld\n", nc);
+}
+
+===================================================================
+
+
+
+[ex7] ===============================================================
+line counting
+
+
+#include <stdio.h>
+// count characters in input; 1st version.
+
+main()
+{
+	int c,  nl;
+
+	nl = 0;
+	while ( getchar() != EOF ){
+		if ( c == '\n')
+			++nc;
+	}
+	printf("%ld\n", nl);
+}
+
+=====================================================================
+
+
+
+
+[숙제]=================================================================
+=====================================================================
+
+ex8. Wrie a program to count blanks, tabs, and newlines
+
+ex9. Write a program to copy its input to its output, replacing each string of one or more blanks by a single blank.
+
+ex10. Write a program to copy its input to its outpus, replacing each tab by \t, each backspace by \b, and each backslash by \\. This makes tabs and backspaces visible in an unambiguous way.
+
+
+=====================================================================
+=====================================================================
+
