@@ -1,0 +1,231 @@
+[ex1]=======================================================
+변수의 scope를 학습한다.
+
+#include <stdio.h>
+#define MAXLINE 1000           		 // maximum input line size
+
+int max;                       		 // maximum length seen so far
+char line[MAXLINE];             		 // current input line
+char longest[MAXLINE];         		 // longest line saved here
+
+int getline_(void);
+void copy(void);
+
+// print longest input line; specialized version.
+int main()
+{
+        int len;
+        extern int max;		// 변수의 정의. 선언이 아님; 사실 없어도 상관없는 문장.
+        extern char longest[];
+
+        max = 0;
+        while ( (len = getline_()) ) {
+                if ( len > max ) {
+                        max = len;
+                        copy();
+                }
+        }
+        if ( max > 0 ){
+                printf("%s", longest);
+        }
+        return 0;
+}
+
+// getline: specialized version
+int getline_(void)
+{
+        int c, i;
+        extern char line[];
+
+        for ( i = 0; i < MAXLINE - 1 && ( c = getchar() ) != EOF && c != '\n'; i++ ){
+                line[i] = c;
+        }
+        if ( c == '\n' ) {
+                line[i++] = c;
+        }
+        line[i] = '\0';
+        return i;
+}
+
+// copy: specialized version
+void copy(void)
+{
+        int i;
+        extern char line[], longest[];
+
+        i = 0;
+        while ( ( longest[i] = line[i] ) != '\0' ){
+                i++;
+        }
+}
+
+=============================================================
+
+
+
+[ 변수의 범위 ]====================================================
+
+1). 외부 변수 ( External Variable )
+	- 전역 변수 ( global )
+	- 함수 바깥쪽에 선언되는 변수
+
+	- 프로그램 실행이 끝날 때가지 변수가 유지.
+	- 아무때나 어떠한 함수이든 사용이 가능하다.	
+	- 파일 내에서는 사용이 가능.
+
+2). 내부 변수 ( Internal Variable )
+	- 지역 변수 ( local )
+	- 함수 내부에 선언되는 변수
+
+	- 함수의 실행이 종료되면 변수가 소멸.
+	- 함수 내에서만 사용이 가능.
+
+* 영역이 다르면 동일한 이름의 변수를 중복선언하는 것이 가능하다.
+* 대신에, 전역변수와 지역변수의 이름이 같은 경우, 전역변수보다 지역변수가 우선된다.
+
+
+::::::::::::::::::::::		::::::::::::::::::::::::::
+#define MAXLINE		
+main()
+::::::::::::::::::::::		::::::::::::::::::::::::::
+      main.c		       util.c
+			>> 여기서도 MAXLINE을 쓰려면 
+			>> #define 이 또 필요하다.
+
+==> 이런 문제를 해결하기 위해 header 파일을 만든다.
+
+
+** 해더파일 : 지시문, 함수의 선언 과 같은 것들이 들어간다. **
+
+
+::::::::::::::::::::::		:::::::::::::::::::::::::::		:::::::::::::::::::::::::
+#include "main.h"		#include "main.h"			#define MAXLINE
+main()
+::::::::::::::::::::::		:::::::::::::::::::::::::::		:::::::::::::::::::::::::
+      main.c		      util.c				      main.h
+
+>> 해더파일에 들어있는 지시문들을
+>> 각각의 파일에 #include "main.h" 방식으로 삽입하여 사용할 수 있다.
+
+
+==> 다른 파일에 선언된 전역변수들을 가져다 쓰기 위해서
+==> 'extern' 키워드를 사용한다.
+==> 이때 다른 파일의 지역변수는 extern 변수로도 참조할 수 없다.
+
+
+*************************************************************************
+*  ( 하지만, 현대 프로그래밍에서 전역변수를 사용하는 것을 최소화하는 것을 추천하는 바이다. )	*
+*									*
+*  전역변수를 남발하면, 해당 전역변수를 어떤 함수에서 언제 접근했는지 알기 어려워진다.		*
+*									*
+*  multi-threading 기법을 위해서 전역변수를 쓰기도 한다.				*
+*  그럴 경우, semaphore(transaction)을 써야 한다.					*
+*									*
+*  전역변수 대신에 클래스 내부에 public 이나 protected 등의 접근지정자를 사용한다.		*
+*									*
+*************************************************************************
+
+=============================================================
+
+
+
+
+[ex2]=========================================================
+
+	int n = 20;
+	int i;
+
+	for ( i = 0; i < n; i-- ) {
+		printf("-");
+	}
+
+	// 이 코드를 20번만 출력하는 코드로 수정하되,
+	1. 한 번에 한 개의 문자만 수정, 삭제, 삽입을 할 수 있다.
+	2. 총 3가지가 있다.
+
+	1]
+	int n = 20;
+	int i;
+	for ( i = 0; i < n; n-- ) {
+		printf("-");
+	}
+
+	2]
+	int n = 20;
+	int i;
+
+	for ( i = 0; -i < n; i-- ) {
+		printf("-");
+	}
+
+	3]
+	int n = 20;
+	int i;
+
+	for ( i = 0; i + n; i--) {
+		printf("-");
+	}
+
+
+=============================================================
+
+
+
+[ 과제 ]=====================================================
+// 임의의 두 수를 입력받아 합을 출력하는 프로그램을 작성
+// getchar() 함수를 사용.
+
+
+#include <stdio.h>
+
+int getnumber(char[]);
+int char2int(int, char[]);
+int power(int);
+
+int main()
+{
+        char input1[10] = {'\0', };
+        char input2[10] = {'\0', };
+        int num1 = 0, num2 = 0;
+
+        num1 = char2int(getnumber(input1), input1);
+        num2 = char2int(getnumber(input2), input2);
+
+        printf("%d", num1 + num2);
+
+        return 0;
+}
+
+int getnumber(char input[])
+{
+        char c = 0;
+        int i = 0;
+        while ( (c = getchar()) != EOF && c != ' ' && c != '\n' && c != '\t' ) {
+                input[i++] = c;
+        }
+        return i - 1;
+}
+
+
+int char2int(int len, char input[])
+{
+        int i, num = 0;
+        for ( i = len; i >= 0; i-- ) {
+                num += (int)(input[i] - 48) * power(len-i);
+        }
+        return num;
+}
+
+int power(int num)
+{
+        int output = 1, i;
+        for ( i = 0; i < num; i++ ) {
+                output *= 10;
+        }
+        return output;
+}
+
+
+
+=============================================================
+
