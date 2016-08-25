@@ -1,0 +1,266 @@
+====================================================================
+Functions and Program Structure=============================================
+====================================================================
+
+* 선언, 정의, 호출..
+
+* 정의
+	return-type	function-name	( arguments )
+	{
+		statements....
+	}
+
+
+----------------------------------------------------
+main 함수의 원형
+
+	int main();
+	int main( int argc, char *argv[] );
+
+	void main();		// main 함수의 원형이 아니지만, 컴파일러에서 지원해줘서 쓰이긴 함.
+
+----------------------------------------------------
+
+----------------------------------------------------
+return 규칙
+	
+	1. 여러 개의 값을 동시에 리턴할 수는 없다.
+
+	예 ) 	int dummy()
+		{
+			...
+			return 10;
+			return 100;
+		}
+	이런 식으로 return을 두 번 할 수는 없다.
+
+	2. 4바이트가 넘어가는 값은 리턴할 수 없다. ( 최대 8바이트 )
+	    즉, 배열의 형태로 리턴하는 것은 불가능하다.
+
+	    int arr[10];
+	    return arr;	( X )	
+
+----------------------------------------------------
+
+* 동시에 여러 개의 파일을 컴파일할 수 있지만, main함수는 한 개만 있어야 한다.
+
+
+[ ex1 ]=========================================================
+
+#include <stdio.h>
+#define MAXLINE 1000            // maximum input line length
+
+int getline_( char line[], int max );
+int strindex( char source[], char searchfor[] );
+
+char pattern[] = "ould";         // pattern to search for
+
+// find all lines matching pattern
+int main()
+{
+        char line[MAXLINE];
+        int found = 0;
+        int index = 0;
+
+        while ( getline_( line, MAXLINE ) > 0 ) {
+                if ( ( index =  strindex( line, pattern ) ) >= 0 ) {
+                        printf("%s", line);
+	        printf("%d", index);
+                        found++;
+                }
+        }
+
+        return 0;
+}
+
+// getline : get line into s, return length
+int getline_( char s[], int lim )
+{
+        int c, i;
+
+        i = 0;
+        while ( --lim > 0 && ( c = getchar() ) != EOF && c != '\n' ) {
+                s[i++] = c;
+        }
+        if ( c == '\n' ) {
+                s[i++] = c;
+        }
+        s[i] = '\0';
+        return i;
+}
+
+// strindex : return index of t in s, -1 if none
+int strindex( char s[], char t[] )
+{
+        int i, j, k;
+
+        for ( i = 0; s[i] != '\0'; i++ ) {
+                for ( j = i, k = 0; t[k] != '\0' && s[j] == t[k]; j++, k++ ) ;
+                if ( k > 0 && t[k] == '\0' ) {
+                        return i;
+                }
+        }
+        return -1;
+}
+
+
+==============================================================
+
+
+[ ex2 ]==========================================================
+// Write the function strrindex(s, t), which returns the position of the rightmost occurrence
+// of t in s, or -1 if there is none.
+
+
+#include <stdio.h>
+#define MAXLINE 1000            // maximum input line length
+
+int getline_( char line[], int max );
+int strindex( char source[], char searchfor[] );
+int strlen_( char str[] );
+
+char pattern[] = "ould";                // pattern to search for
+
+// find all lines matching pattern
+int main()
+{
+        char line[MAXLINE];
+        int index = 0;
+
+        while ( getline_( line, MAXLINE ) > 0 ) {
+                if ( ( index = strindex( line, pattern ) ) >= 0 ) {
+                        printf("%s", line);
+                        printf("%d", index);
+                }
+        }
+        return 0;
+}
+
+// getline : get line into s, return length
+int getline_( char s[], int lim )
+{
+        int c, i;
+
+        i = 0;
+        while ( --lim > 0 && ( c = getchar() ) != EOF && c != '\n' ) {
+                s[i++] = c;
+        }
+        if ( c == '\n' ) {
+                s[i++] = c;
+        }
+        s[i] = '\0';
+        return i;
+}
+
+// strindex : return index of t in s, -1 if none
+int strindex( char s[], char t[] )
+{
+        int i, j, k;
+        int str_len = strlen_(s);
+        int pat_len = strlen_(t);
+
+        for ( i = str_len - 1; i >= pat_len - 1; i-- ) {
+                for ( j = i, k = pat_len - 1; k >= 0 && s[j] == t[k]; j--, k-- ) ;
+                if ( k == -1 ) {
+                        return str_len - i - pat_len + 3;
+                }
+        }
+        return -1;
+}
+
+// strlen : return length of string
+int strlen_( char str[] )
+{
+        int i = 0;
+        while ( str[i] != '\0' ) { i++; }
+        return i;
+}
+
+
+==============================================================
+
+
+
+====================================================================
+====================================================================
+
+
+
+
+====================================================================
+알고리즘 ( Algorithm )======================================================
+====================================================================
+
+	- 알고리즘? 문제를 풀이하는 과정
+
+	- 입력, 출력이 명확해야 한다.
+	- 유한번 내에 종료가 되어야 한다.
+	- 명확해야 한다.
+	- 효과적이어야 한다.
+
+	예)
+		- 유클리드 알고리즘		// 세계 최초의 알고리즘.
+			: 두 수의 최대공약수를 구하는 과정.
+
+		두 수 m = 115, n = 1024 을 정의
+
+		E1. m 을 n으로 나눈다. 나머지를 r이라 하고, 나눈 나머지를 r에 대입.
+		E2. r이 0이라면 n이 최대공약수
+		E3. m에 n을 대입, n에 r을 대입하고 다시 E1으로 이동.
+	
+	내 코드
+	::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+	#include <stdio.h>
+	int main()
+	{
+		int m = 115, n = 1024, r = 0;
+
+		while ( ( r = m % n ) != 0 ) {			// E1 , E2
+			m = n;				// E3
+			n = r;
+		}
+
+		printf("%d\n", n);
+	
+		return 0;
+	}
+	::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+	쌤 코드 필기
+	::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+	#include <stdio.h>
+	int main()
+	{
+		int m = 115, n = 1024, r = 0;
+
+		while ( 1 ) {
+			r = m % n;			// E1
+		
+			if ( r == 0 ) {			// E2
+				printf("gcd: %d \n", n );
+				break;
+			}
+			
+			m = n;				// E3
+			n = r;
+		}
+		return 0;
+	}
+	::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+	
+***[ 과제 ]*********************************************
+* 1. 알고리즘 E의 불필요한 과정을 제거하고 명확하게 작성하여	        *
+* 더 적은 반복으로 최대공약수를 구하는 알고리즘 F를 작성하시오.	        *
+*						        *
+* 2. 알고리즘 E에서 E1이 처음 실행하는 경우를 제외하고		        *
+* m 이 n보다 항상 크다는 것을 증명하시오.			        *
+*****************************************************
+* 1은 필수, 2는 선택					        *
+*****************************************************
+
+
+====================================================================
+====================================================================
+
+
