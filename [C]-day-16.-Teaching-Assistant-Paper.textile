@@ -1,0 +1,179 @@
+[ 상수 ]===================================================
+
+	- 문자, 숫자
+
+	ex)	'a', 0, 'c', 10, 12, '\n', ...
+
+===========================================================
+
+
+[ 문자열 상수 ]============================================
+
+	"string"
+	printf("hello, world\n");	// 문자열을 통째로 넘겨주는 게 아니라
+					// 문자열의 주소가 인자로 넘겨진다.
+					// 문자열은 데이터 메모리에 있다.
+
+	- 데이터 메모리 ( Data memory )
+
+
+	
+
+
+===========================================================
+
+
+[ 메모리 영역 ]============================================
+
+	- text
+
+	- data
+		string
+		global variables
+		static
+	
+	- stack
+		local variables(static variable)
+
+[ ex1 ]--------------------------------------
+#include <stdio.h>
+
+int main()
+{
+        int var = 20;
+        printf("data  addr: %u, %x \n", &"Hello, World", &"Hello, World");
+        printf("stack addr: %u, %x \n", &var, &var);
+        printf("text  addr: %u, %x \n", &main, &main);
+        return 0;
+}
+
+data  addr: 4195888, 400630
+stack addr: 1759712332, 68e3144c
+text  addr: 4195632, 400530
+---------------------------------------------
+
+[ ex2 ]--------------------------------------
+
+#include <stdio.h>
+void strcpy_(char *, char *);
+
+int main()
+{
+        char s[1000];
+        char *t = "hello";
+        strcpy_(s, t);
+
+        printf("%s", s);
+
+        return 0;
+
+}
+
+void strcpy_(char *s, char *t)
+{
+        int i = 0;
+        while ( ( s[i] = t[i] ) != '\0' ) {
+                i++;
+        }
+        s[i] = '\0';
+}
+
+---------------------------------------------
+
+[ ex3 ]--------------------------------------
+
+#include <stdio.h>
+int strcmp_(char*, char*);
+
+int main()
+{
+        char *s = "hello";
+        char *t = "bye";
+        if ( !strcmp_(s, t) ) {
+                printf("same string\n");
+        }
+        else {
+                printf("different string\n");
+        }
+        return 0;
+}
+
+int strcmp_(char *s, char *t)
+{
+        for ( ; *s == *t; s++, t++ ) {
+                if ( *s == '\0' ) {
+                        return 0;
+                }
+        }
+        return *s - *t;
+}
+
+---------------------------------------------
+
+[ ex4 ]--------------------------------------
+
+#include <stdio.h>
+void strcat_( char*, char* );
+
+int main()
+{
+        char s[1024] = "hello ";
+        char t[1024] = "world\n";
+        strcat_(s, t);
+        printf("%s", s);
+
+        return 0;
+}
+
+void strcat_( char *s, char *t )
+{
+        while ( *(s++) != '\0' );
+        s--;
+        while ( (*(s++) = *(t++)) != '\0' );
+}
+
+---------------------------------------------
+
+[ ex5 ]--------------------------------------
+
+#include <stdio.h>
+void strncpy_(char*, char*, int);
+
+int main()
+{
+        char *s = "Hello World!\n";
+        char t[1024];
+        strncpy_(s, t, 5);
+        printf("%s", t);
+        return 0;
+}
+
+void strncpy_(char* s, char* t, int len)
+{
+        while ( len-- ) {
+                *(t++) = *(s++);
+        }
+        *t = '\0';
+}
+
+---------------------------------------------
+
+[ ex6 ]--------------------------------------
+// memcpy 함수를 정의
+// 인자1. src 메모리의 시작 주소
+// 인자2. dst 메모리의 시작 주소
+// 인자3. 복사될 메모리의 크기 
+
+
+---------------------------------------------
+
+[ ex7 ]--------------------------------------
+// memset 함수를 정의(메모리 초기화 함수)
+// 인자1. 초기화할 메모리의 시작 주소
+// 인자2. 초기값
+// 인자3. 크키
+
+---------------------------------------------
+
+
+===========================================================
